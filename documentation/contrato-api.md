@@ -482,18 +482,18 @@ token fora da janela de concorrência).
 
 ## 8. Mapeamento DER → API
 
-> Fonte: [`documentation/diagrams/DER-IFKey.puml`](diagrams/DER-IFKey.puml)
+> Fonte: [DER físico atualizado do IFKey](diagrams/DER_IFKey_Atualizado.svg)
 
 | DER (coluna) | API (campo) |
 |---|---|
-| `administrador.id_usuario` | `id` |
+| `administrador.id` | `id` |
 | `administrador.login` | `login` |
 | `administrador.perfil` | `perfil` |
-| `solicitante.id_solicitante` | `id` |
+| `solicitante.id` | `id` |
 | `solicitante.matricula` | `matricula` |
-| `chave.id_chave` | `id` |
+| `chave.id` | `id` |
 | `chave.data_cadastro` | `dataCadastro` |
-| `emprestimo.id_emprestimo` | `id` |
+| `emprestimo.id` | `id` |
 | `emprestimo.id_solicitante` | request: `solicitanteId` · response: `solicitante` (resumo) |
 | `emprestimo.id_responsavel_atual` | response: `responsavelAtual` (resumo) |
 | `emprestimo.id_solicitante_devolvedor` | response: `devolvidoPor` com `tipo: "SOLICITANTE"` |
