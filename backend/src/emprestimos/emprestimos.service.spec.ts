@@ -4,6 +4,7 @@ import { EmprestimosService } from './emprestimos.service';
 import { Emprestimo } from './emprestimo.entity';
 import { Chave } from '../chaves/chave.entity';
 import { ChavesService } from '../chaves/chaves.service';
+import { ChavesCacheService } from '../chaves/chaves-cache.service';
 import { SolicitantesService } from '../solicitantes/solicitantes.service';
 import { PerfilAdministrador } from '../common/enums/perfil-administrador.enum';
 import { StatusChave } from '../common/enums/status-chave.enum';
@@ -31,6 +32,7 @@ describe('EmprestimosService', () => {
   const emprestimoRepo = {
     manager: { transaction: jest.fn() },
   };
+  const chavesCache = { invalidarChave: jest.fn() };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -50,6 +52,7 @@ describe('EmprestimosService', () => {
         EmprestimosService,
         { provide: getRepositoryToken(Emprestimo), useValue: emprestimoRepo },
         { provide: ChavesService, useValue: {} },
+        { provide: ChavesCacheService, useValue: chavesCache },
         { provide: SolicitantesService, useValue: {} },
       ],
     }).compile();
@@ -116,6 +119,7 @@ describe('EmprestimosService', () => {
     expect(chaveManagerRepo.update).toHaveBeenCalledWith(2, {
       status: StatusChave.DISPONIVEL,
     });
+    expect(chavesCache.invalidarChave).toHaveBeenCalledWith(2);
     expect(manager.findOne).not.toHaveBeenCalled();
   });
 });

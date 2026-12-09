@@ -485,6 +485,23 @@ describe('Fluxos de negócio (e2e)', () => {
     });
   });
 
+  it('cacheia detalhe e listagem de chaves', async () => {
+    const detalhe = await request(server)
+      .get('/api/chaves/1')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    expect(detalhe.body).toMatchObject({ id: 1, status: 'DISPONIVEL' });
+
+    const lista = await request(server)
+      .get('/api/chaves')
+      .query({ status: 'DISPONIVEL' })
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    expect(lista.body.data.map((chave: { id: number }) => chave.id)).toContain(
+      1,
+    );
+  });
+
   it('bloqueia empréstimo sem token (401 NAO_AUTENTICADO)', async () => {
     const res = await request(server)
       .post('/api/emprestimos')
@@ -509,6 +526,15 @@ describe('Fluxos de negócio (e2e)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
     expect(chave.body.status).toBe('EMPRESTADA');
+
+    const disponiveis = await request(server)
+      .get('/api/chaves')
+      .query({ status: 'DISPONIVEL' })
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    expect(
+      disponiveis.body.data.map((item: { id: number }) => item.id),
+    ).not.toContain(1);
   });
 
   it('bloqueia empréstimo de chave emprestada (409 CHAVE_INDISPONIVEL)', async () => {

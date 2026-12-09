@@ -19,12 +19,29 @@ async function bootstrap() {
   });
   const config = new DocumentBuilder()
     .setTitle('IFKey API')
-    .setDescription('API para gerenciamento de empréstimos de chaves do IFRN')
+    .setDescription(
+      'API para gerenciamento de empréstimos de chaves do IFRN. ' +
+        'Autentique-se em POST /auth/suap (ou /auth/demo) e use o accessToken como Bearer.',
+    )
     .setVersion('1.0')
     .addBearerAuth()
+    .addTag('auth', 'Autenticação e sessão')
+    .addTag('chaves', 'Cadastro e consulta de chaves')
+    .addTag('solicitantes', 'Cadastro e consulta de solicitantes')
+    .addTag('emprestimos', 'Empréstimos, devoluções e repasses')
+    .addTag('administradores', 'Gestão de administradores e gestores')
+    .addTag('health', 'Disponibilidade da API')
     .build();
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('docs', app, document);
+  SwaggerModule.setup('docs', app, document, {
+    jsonDocumentUrl: 'docs-json',
+    customSiteTitle: 'IFKey API — Documentação',
+    swaggerOptions: {
+      persistAuthorization: true,
+      displayRequestDuration: true,
+      filter: true,
+    },
+  });
   app.useGlobalFilters(new HttpExceptionFilter());
   app.useGlobalPipes(
     new ValidationPipe({
