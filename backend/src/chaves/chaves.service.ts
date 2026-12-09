@@ -2,6 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Chave } from './chave.entity';
+import {
+  ChavesCacheService,
+  type ParametrosListagemChaves,
+} from './chaves-cache.service';
 import { CriarChaveDto } from './dto/criar-chave.dto';
 import { AtualizarChaveDto } from './dto/atualizar-chave.dto';
 import { ListarChavesQueryDto } from './dto/listar-chaves.query.dto';
@@ -36,9 +40,20 @@ export class ChavesService {
     private readonly repo: Repository<Chave>,
     @InjectRepository(Emprestimo)
     private readonly emprestimoRepo: Repository<Emprestimo>,
+    private readonly cache: ChavesCacheService,
   ) {}
 
   async listar(query: ListarChavesQueryDto) {
+    const parametros: ParametrosListagemChaves = {
+      page: query.page,
+      limit: query.limit,
+      status: query.status,
+      ativo: query.ativo,
+      busca: query.busca,
+    };
+    const emCache = await this.cache.obterLista(parametros);
+    if (emCache) return emCache;
+
     const qb = this.repo.createQueryBuilder('c');
     const ativo = query.ativo;
     if (ativo !== undefined) {
@@ -62,17 +77,23 @@ export class ChavesService {
     qb.orderBy('c.codigo', 'ASC').addOrderBy('c.id', 'ASC');
     qb.skip(calcularSkip(query.page, query.limit)).take(query.limit);
     const [data, total] = await qb.getManyAndCount();
-    return {
+    const resultado = {
       data,
       meta: montarMeta(query.page, query.limit, total),
     };
+    await this.cache.guardarLista(parametros, resultado);
+    return resultado;
   }
 
   async buscar(id: number): Promise<Chave> {
+    const emCache = await this.cache.obterDetalhe(id);
+    if (emCache) return emCache;
+
     const chave = await this.repo.findOne({ where: { id, ativo: true } });
     if (!chave) {
       throw new NaoEncontradoException('Chave não encontrada.');
     }
+    await this.cache.guardarDetalhe(id, chave);
     return chave;
   }
 
@@ -97,7 +118,9 @@ export class ChavesService {
       status: StatusChave.DISPONIVEL,
       ativo: true,
     });
-    return this.repo.save(chave);
+    const salva = await this.repo.save(chave);
+    await this.cache.invalidarListas();
+    return salva;
   }
 
   async atualizar(id: number, dto: AtualizarChaveDto): Promise<Chave> {
@@ -117,7 +140,9 @@ export class ChavesService {
       await this.garantirSemEmprestimoAtivo(id);
     }
     Object.assign(chave, dto);
-    return this.repo.save(chave);
+    const salva = await this.repo.save(chave);
+    await this.cache.invalidarChave(id);
+    return salva;
   }
 
   async inativar(id: number): Promise<void> {
@@ -125,6 +150,7 @@ export class ChavesService {
     await this.garantirSemEmprestimoAtivo(id);
     chave.ativo = false;
     await this.repo.save(chave);
+    await this.cache.invalidarChave(id);
   }
 
   private async garantirSemEmprestimoAtivo(id: number): Promise<void> {
@@ -168,7 +194,7 @@ export class ChavesService {
       return this.montarRelatorio(validadas, 0, true);
     const novas = validadas.filter((linha) => linha.status === 'NOVO');
     try {
-      if (novas.length > 0)
+      if (novas.length > 0) {
         await this.repo.manager.transaction(async (manager) => {
           await manager.getRepository(Chave).insert(
             novas.map((linha) => ({
@@ -178,6 +204,8 @@ export class ChavesService {
             })),
           );
         });
+        await this.cache.invalidarListas();
+      }
     } catch (erro) {
       if (
         typeof erro === 'object' &&

@@ -14,6 +14,12 @@ import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { transformarBooleano } from '../../common/dto/transformacoes';
 
 export class ListarAdministradoresQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({
+    default: 10,
+    minimum: 1,
+    maximum: 100,
+    example: 10,
+  })
   @Type(() => Number)
   @IsInt()
   @Min(1)

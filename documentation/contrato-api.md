@@ -2,10 +2,11 @@
 
 > **Status:** implementado — reflete a API atual
 > **Issue:** [#8 — Definir contrato de rotas da API](https://github.com/matheusxz9/IFKey/issues/8)
-> **Última atualização:** 2026-10-27
+> **Última atualização:** 2026-12-09
 >
 > Este documento define o contrato HTTP entre frontend e backend. A fonte viva é o
-> **Swagger** em `http://localhost:3000/docs`; mudanças no código devem ser refletidas aqui.
+> **Swagger** em `http://localhost:3000/docs` (UI) e `http://localhost:3000/docs-json`
+> (OpenAPI em JSON); mudanças no código devem ser refletidas aqui.
 
 ---
 
@@ -275,6 +276,11 @@ Solicitante responsável atual por empréstimo ativo não pode ser inativado (`4
 `page`, `limit`. Ordenação: `codigo` asc.
 
 - Consultar disponibilidade (UC1): `GET /chaves?status=DISPONIVEL`
+
+> **Cache:** `GET /chaves` (sem `busca`) e `GET /chaves/:id` usam cache em memória com TTL de
+> 30 s (`CACHE_TTL_CHAVES_MS`). Criar, atualizar ou inativar chave, bem como emprestar ou
+> devolver, invalidam as entradas afetadas — a leitura imediatamente após a escrita já reflete
+> o novo estado. Cada instância da API mantém seu próprio cache.
 
 **`POST /chaves`**
 

@@ -9,7 +9,15 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { EmprestimosService } from './emprestimos.service';
 import { CriarEmprestimoDto } from './dto/criar-emprestimo.dto';
 import { DevolverEmprestimoDto } from './dto/devolver-emprestimo.dto';
@@ -25,8 +33,14 @@ import {
   PerfilAdministrador,
 } from '../common/enums/perfil-administrador.enum';
 import { RepassarEmprestimoDto } from './dto/repassar-emprestimo.dto';
+import {
+  EmprestimoResponseDto,
+  ListaEmprestimosResponseDto,
+} from './dto/respostas-emprestimos.dto';
+import { ErroResponseDto } from '../common/dto/erro-response.dto';
 
 @ApiTags('emprestimos')
+@ApiBearerAuth()
 @Controller('emprestimos')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class EmprestimosController {
@@ -34,6 +48,33 @@ export class EmprestimosController {
 
   @Post(':id/repasses')
   @Roles(PerfilAdministrador.SOLICITANTE)
+  @ApiOperation({
+    summary: 'Repassar empréstimo',
+    description:
+      'Somente o responsável atual pode repassar o empréstimo para outro solicitante ativo.',
+  })
+  @ApiParam({ name: 'id', example: 10 })
+  @ApiCreatedResponse({ type: EmprestimoResponseDto })
+  @ApiResponse({
+    status: 400,
+    description: 'Destinatário igual ao responsável atual.',
+    type: ErroResponseDto,
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Usuário não é o responsável atual.',
+    type: ErroResponseDto,
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Empréstimo ou destinatário não encontrado.',
+    type: ErroResponseDto,
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Empréstimo já devolvido ou destinatário inativo.',
+    type: ErroResponseDto,
+  })
   repassar(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: RepassarEmprestimoDto,
@@ -44,6 +85,22 @@ export class EmprestimosController {
 
   @Post()
   @Roles(...PERFIS_ATENDIMENTO)
+  @ApiOperation({
+    summary: 'Registrar empréstimo',
+    description:
+      'Solicitantes emprestam para si; administradores e gestores informam solicitanteId. Atualiza chave.status na mesma transação.',
+  })
+  @ApiCreatedResponse({ type: EmprestimoResponseDto })
+  @ApiResponse({
+    status: 404,
+    description: 'Solicitante ou chave não encontrado.',
+    type: ErroResponseDto,
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Chave indisponível ou solicitante inativo.',
+    type: ErroResponseDto,
+  })
   criar(
     @Body() dto: CriarEmprestimoDto,
     @CurrentUser() user: UsuarioAutenticado,
@@ -53,6 +110,28 @@ export class EmprestimosController {
 
   @Patch(':id/devolucao')
   @Roles(...PERFIS_ATENDIMENTO)
+  @ApiOperation({
+    summary: 'Registrar devolução',
+    description:
+      'Solicitante só devolve o próprio empréstimo. Atualiza chave.status na mesma transação.',
+  })
+  @ApiParam({ name: 'id', example: 10 })
+  @ApiOkResponse({ type: EmprestimoResponseDto })
+  @ApiResponse({
+    status: 403,
+    description: 'Solicitante não é o responsável atual.',
+    type: ErroResponseDto,
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Empréstimo não encontrado.',
+    type: ErroResponseDto,
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Empréstimo já devolvido.',
+    type: ErroResponseDto,
+  })
   devolver(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: DevolverEmprestimoDto,
@@ -63,6 +142,12 @@ export class EmprestimosController {
 
   @Get()
   @Roles(...PERFIS_ATENDIMENTO)
+  @ApiOperation({
+    summary: 'Listar empréstimos',
+    description:
+      'Solicitantes veem apenas empréstimos em que participam. Aceita filtros por status, solicitante e chave.',
+  })
+  @ApiOkResponse({ type: ListaEmprestimosResponseDto })
   listar(
     @Query() query: ListarEmprestimosQueryDto,
     @CurrentUser() user: UsuarioAutenticado,
@@ -72,6 +157,12 @@ export class EmprestimosController {
 
   @Get('historico')
   @Roles(...PERFIS_ATENDIMENTO)
+  @ApiOperation({
+    summary: 'Consultar histórico de empréstimos',
+    description:
+      'Ordena empréstimos ativos primeiro e filtra por período, solicitante e chave. Solicitantes veem apenas os próprios.',
+  })
+  @ApiOkResponse({ type: ListaEmprestimosResponseDto })
   historico(
     @Query() query: HistoricoEmprestimosQueryDto,
     @CurrentUser() user: UsuarioAutenticado,
@@ -81,6 +172,22 @@ export class EmprestimosController {
 
   @Get(':id')
   @Roles(...PERFIS_ATENDIMENTO)
+  @ApiOperation({
+    summary: 'Consultar um empréstimo',
+    description: 'Inclui a lista de repasses quando houver.',
+  })
+  @ApiParam({ name: 'id', example: 10 })
+  @ApiOkResponse({ type: EmprestimoResponseDto })
+  @ApiResponse({
+    status: 403,
+    description: 'Solicitante não participa do empréstimo.',
+    type: ErroResponseDto,
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Empréstimo não encontrado.',
+    type: ErroResponseDto,
+  })
   buscar(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: UsuarioAutenticado,

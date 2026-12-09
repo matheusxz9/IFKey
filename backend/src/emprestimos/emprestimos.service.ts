@@ -22,6 +22,7 @@ import { PerfilAdministrador } from '../common/enums/perfil-administrador.enum';
 import { calcularSkip, montarMeta } from '../common/paginacao';
 import { RepasseEmprestimo } from './repasse-emprestimo.entity';
 import { RepassarEmprestimoDto } from './dto/repassar-emprestimo.dto';
+import { ChavesCacheService } from '../chaves/chaves-cache.service';
 
 type UsuarioEmprestimo = {
   id: number;
@@ -35,6 +36,7 @@ export class EmprestimosService {
   constructor(
     @InjectRepository(Emprestimo)
     private readonly repo: Repository<Emprestimo>,
+    private readonly chavesCache: ChavesCacheService,
   ) {}
 
   async criar(
@@ -44,7 +46,7 @@ export class EmprestimosService {
   ) {
     const ehSolicitante = perfil === PerfilAdministrador.SOLICITANTE;
     const solicitanteId = ehSolicitante ? usuarioId : dto.solicitanteId;
-    return this.repo.manager.transaction(async (manager) => {
+    const resposta = await this.repo.manager.transaction(async (manager) => {
       const solicitanteRepo = manager.getRepository(Solicitante);
       const chaveRepo = manager.getRepository(Chave);
       const emprestimoRepo = manager.getRepository(Emprestimo);
@@ -89,6 +91,8 @@ export class EmprestimosService {
         await this.buscarEntidadeComManager(manager, salvo.id),
       );
     });
+    await this.chavesCache.invalidarChave(dto.chaveId);
+    return resposta;
   }
 
   async devolver(
@@ -96,7 +100,7 @@ export class EmprestimosService {
     dto: DevolverEmprestimoDto,
     user?: UsuarioEmprestimo,
   ) {
-    return this.repo.manager.transaction(async (manager) => {
+    const resultado = await this.repo.manager.transaction(async (manager) => {
       const emprestimoRepo = manager.getRepository(Emprestimo);
       const chaveRepo = manager.getRepository(Chave);
 
@@ -180,8 +184,13 @@ export class EmprestimosService {
         } as Administrador;
       }
 
-      return this.toResponse(emprestimo);
+      return {
+        resposta: this.toResponse(emprestimo),
+        chaveId: emprestimo.chave.id,
+      };
     });
+    await this.chavesCache.invalidarChave(resultado.chaveId);
+    return resultado.resposta;
   }
 
   async repassar(

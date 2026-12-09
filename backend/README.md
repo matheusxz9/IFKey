@@ -104,6 +104,12 @@ npm run start:dev
 ```
 
 A API responde em **http://localhost:3000/api** e a documentação Swagger em **http://localhost:3000/docs**.
+O mesmo documento fica disponível em JSON em **http://localhost:3000/docs-json** (útil para
+gerar clientes e para testes automatizados).
+
+No Swagger, faça login em `POST /auth/suap` (ou `POST /auth/demo`, se habilitado), copie o
+`accessToken` e clique em **Authorize** para autenticar as rotas protegidas. As rotas públicas
+(`/auth/suap`, `/auth/demo`, `/auth/refresh`, `/auth/logout` e `GET /api`) não exigem Bearer.
 
 ### 2.8 Subir a página de teste do login SUAP (opcional)
 
@@ -315,6 +321,21 @@ curl -X PATCH $API/emprestimos/1/devolucao -H "Content-Type: application/json" -
 # 5. ver no histórico
 curl "$API/emprestimos/historico"
 ```
+
+---
+
+### 3.7 Cache de chaves (em memória)
+
+As leituras `GET /chaves` (sem `busca`) e `GET /chaves/:id` passam por um cache-aside com TTL
+de 30 segundos, configurável em `CACHE_TTL_CHAVES_MS`. O cache é invalidado por:
+
+- criação, atualização e inativação de chave;
+- empréstimo e devolução (porque alteram `chave.status`);
+- importação de chaves.
+
+Os logs `CACHE HIT`, `CACHE MISS` e `CACHE INVALIDADO` aparecem no console do NestJS em nível
+`debug`. O cache é local ao processo: reiniciar a API limpa tudo e múltiplas instâncias não
+compartilham entradas (para isso seria necessário Redis).
 
 ---
 
