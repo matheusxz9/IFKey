@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="800" viewBox="0 0 1520 800" role="img" aria-labelledby="title desc">
+<title id="title">IFKey — Diagrama de casos de uso</title>
+<desc id="desc">Casos de uso e permissões de Solicitante, Gestor e Administrador. O SUAP apoia a autenticação institucional.</desc>
+<defs><marker id="generalizacao" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="#f4f7f4" stroke="#3d5750" stroke-width="1.4"/></marker></defs>
+<style>
+text{font-family:'DejaVu Sans',sans-serif;fill:#172c25}
+.association,.generalization{fill:none;stroke:#4d665d;stroke-width:1.6;stroke-linejoin:round}
+.generalization{marker-end:url(#generalizacao)}
+</style>
+<rect width="1520" height="800" fill="#f4f7f4"/>
+
+<text x="51" y="53" font-size="32" font-weight="700" text-anchor="start" fill="#172c25" style="fill:#172c25">IFKey — Diagrama de casos de uso</text>
+<rect x="277" y="108" width="966" height="602" rx="18" fill="#fff" stroke="#6a8a78" stroke-width="1.4"/>
+<text x="302" y="145" font-size="25" font-weight="700" text-anchor="start" fill="#172c25" style="fill:#172c25">IFKey</text>
+<rect x="305" y="165" width="456" height="367" rx="12" fill="#eaf4ed" stroke="#ceded3" stroke-width="1.4"/>
+<rect x="786" y="165" width="425" height="399" rx="12" fill="#eaf4ed" stroke="#ceded3" stroke-width="1.4"/>
+<rect x="305" y="555" width="456" height="123" rx="12" fill="#eaf4ed" stroke="#ceded3" stroke-width="1.4"/>
+<text x="329" y="195" font-size="17" font-weight="700" text-anchor="start" fill="#2c654c" style="fill:#2c654c">Acesso e empréstimos</text>
+<text x="811" y="195" font-size="17" font-weight="700" text-anchor="start" fill="#2c654c" style="fill:#2c654c">Gestão de cadastros</text>
+<text x="329" y="586" font-size="17" font-weight="700" text-anchor="start" fill="#2c654c" style="fill:#2c654c">Repasse de chave emprestada</text>
+<polyline class="generalization" points="132,338 48,338 48,150 132,150"/>
+<polyline class="generalization" points="1365,394 1455,394 1455,88 147,88 147,120"/>
+<polyline class="generalization" points="1365,603 1365,491"/>
+<polyline class="association" points="162,150 257,150 257,233 355,233"/>
+<polyline class="association" points="162,150 257,150 257,296 355,296"/>
+<polyline class="association" points="162,150 257,150 257,359 355,359"/>
+<polyline class="association" points="162,150 257,150 257,422 355,422"/>
+<polyline class="association" points="162,150 257,150 257,485 355,485"/>
+<polyline class="association" points="162,338 220,338 220,635 355,635"/>
+<polyline class="association" points="711,233 740,233 740,149 1350,149"/>
+<polyline class="association" points="1176,240 1270,240 1270,423 1350,423"/>
+<polyline class="association" points="1176,315 1270,315 1270,423 1350,423"/>
+<polyline class="association" points="1176,390 1270,390 1270,423 1350,423"/>
+<polyline class="association" points="1176,486 1258,486 1258,632 1350,632"/>
+<g fill="none" stroke="#13523c" stroke-width="2.1" stroke-linecap="round"><circle cx="147" cy="130" r="9"/><path d="M147 140 v29 m-15 -19 h30 m-15 19 l-13 15 m13 -15 l13 15"/></g>
+<text x="147" y="211" font-size="17" font-weight="700" text-anchor="middle" fill="#172c25" style="fill:#172c25">Usuário do IFKey</text>
+<g fill="none" stroke="#13523c" stroke-width="2.1" stroke-linecap="round"><circle cx="147" cy="318" r="9"/><path d="M147 328 v29 m-15 -19 h30 m-15 19 l-13 15 m13 -15 l13 15"/></g>
+<text x="147" y="399" font-size="17" font-weight="700" text-anchor="middle" fill="#172c25" style="fill:#172c25">Solicitante</text>
+<text x="147" y="419" font-size="14" font-weight="400" text-anchor="middle" fill="#172c25" style="fill:#172c25">Aluno, professor</text>
+<text x="147" y="440" font-size="14" font-weight="400" text-anchor="middle" fill="#172c25" style="fill:#172c25">ou servidor</text>
+<g fill="none" stroke="#13523c" stroke-width="2.1" stroke-linecap="round"><circle cx="1365" cy="129" r="9"/><path d="M1365 139 v29 m-15 -19 h30 m-15 19 l-13 15 m13 -15 l13 15"/></g>
+<text x="1365" y="210" font-size="17" font-weight="700" text-anchor="middle" fill="#172c25" style="fill:#172c25">SUAP</text>
+<g fill="none" stroke="#13523c" stroke-width="2.1" stroke-linecap="round"><circle cx="1365" cy="403" r="9"/><path d="M1365 413 v29 m-15 -19 h30 m-15 19 l-13 15 m13 -15 l13 15"/></g>
+<text x="1365" y="484" font-size="17" font-weight="700" text-anchor="middle" fill="#172c25" style="fill:#172c25">Gestor</text>
+<g fill="none" stroke="#13523c" stroke-width="2.1" stroke-linecap="round"><circle cx="1365" cy="612" r="9"/><path d="M1365 622 v29 m-15 -19 h30 m-15 19 l-13 15 m13 -15 l13 15"/></g>
+<text x="1365" y="693" font-size="17" font-weight="700" text-anchor="middle" fill="#172c25" style="fill:#172c25">Administrador</text>
+<ellipse cx="533" cy="233" rx="178" ry="27" fill="#fff" stroke="#50836a" stroke-width="1.6"/>
+<text x="533" y="239" font-size="17" font-weight="600" text-anchor="middle" fill="#172c25" style="fill:#172c25">Autenticar-se via SUAP</text>
+<ellipse cx="533" cy="296" rx="178" ry="27" fill="#fff" stroke="#50836a" stroke-width="1.6"/>
+<text x="533" y="302" font-size="17" font-weight="600" text-anchor="middle" fill="#172c25" style="fill:#172c25">Consultar disponibilidade</text>
+<ellipse cx="533" cy="359" rx="178" ry="27" fill="#fff" stroke="#50836a" stroke-width="1.6"/>
+<text x="533" y="365" font-size="17" font-weight="600" text-anchor="middle" fill="#172c25" style="fill:#172c25">Registrar empréstimo</text>
+<ellipse cx="533" cy="422" rx="178" ry="27" fill="#fff" stroke="#50836a" stroke-width="1.6"/>
+<text x="533" y="428" font-size="17" font-weight="600" text-anchor="middle" fill="#172c25" style="fill:#172c25">Registrar devolução</text>
+<ellipse cx="533" cy="485" rx="178" ry="27" fill="#fff" stroke="#50836a" stroke-width="1.6"/>
+<text x="533" y="491" font-size="17" font-weight="600" text-anchor="middle" fill="#172c25" style="fill:#172c25">Consultar empréstimos e histórico</text>
+<ellipse cx="533" cy="635" rx="178" ry="27" fill="#fff" stroke="#50836a" stroke-width="1.6"/>
+<text x="533" y="641" font-size="17" font-weight="600" text-anchor="middle" fill="#172c25" style="fill:#172c25">Repassar responsabilidade</text>
+<ellipse cx="998" cy="240" rx="178" ry="27" fill="#fff" stroke="#50836a" stroke-width="1.6"/>
+<text x="998" y="246" font-size="17" font-weight="600" text-anchor="middle" fill="#172c25" style="fill:#172c25">Gerenciar chaves</text>
+<ellipse cx="998" cy="315" rx="178" ry="27" fill="#fff" stroke="#50836a" stroke-width="1.6"/>
+<text x="998" y="321" font-size="17" font-weight="600" text-anchor="middle" fill="#172c25" style="fill:#172c25">Gerenciar solicitantes</text>
+<ellipse cx="998" cy="390" rx="178" ry="27" fill="#fff" stroke="#50836a" stroke-width="1.6"/>
+<text x="998" y="396" font-size="17" font-weight="600" text-anchor="middle" fill="#172c25" style="fill:#172c25">Importar cadastros por CSV</text>
+<ellipse cx="998" cy="486" rx="178" ry="27" fill="#fff" stroke="#50836a" stroke-width="1.6"/>
+<text x="998" y="492" font-size="17" font-weight="600" text-anchor="middle" fill="#172c25" style="fill:#172c25">Gerenciar administradores</text>
+<text x="51" y="737" font-size="15" font-weight="400" text-anchor="start" fill="#355647" style="fill:#355647">O solicitante registra empréstimos em nome próprio e consulta aqueles de que participou.</text>
+<text x="51" y="762" font-size="15" font-weight="400" text-anchor="start" fill="#355647" style="fill:#355647">Para solicitantes, devolver ou repassar a chave exige ser o responsável atual.</text>
+<text x="1468" y="762" font-size="15" font-weight="700" text-anchor="end" fill="#355647" style="fill:#355647">IFRN · Campus Currais Novos</text>
+</svg>
